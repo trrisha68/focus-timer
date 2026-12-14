@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Focus</title>
+<style>
+  body {
+    font-family: Georgia, serif;
+    background: #16202a;
+    color: #e8e4d8;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    margin: 0
+  }
+
+  main {
+    width: min(90vw, 380px);
+    text-align: center
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 0;
+    border-bottom: 2px solid #5a7a8c;
+    background: none;
+    color: inherit;
+    font: italic 20px Georgia;
+    text-align: center;
+    outline: none
+  }
+
+  input:focus-visible {
+    border-color: #f2c14e
+  }
+
+  #t {
+    font-size: 80px;
+    margin: 24px 0 10px;
+    font-variant-numeric: tabular-nums
+  }
+
+  #bar {
+    height: 4px;
+    background: #2b3a46
+  }
+
+  #bar div {
+    height: 100%;
+    width: 0;
+    background: #f2c14e
+  }
+
+  button {
+    margin: 20px 6px;
+    padding: 10px 20px;
+    border: 1px solid #f2c14e;
+    background: none;
+    color: #f2c14e;
+    font: inherit;
+    cursor: pointer
+  }
+
+  button:hover {
+    background: #f2c14e;
+    color: #16202a
+  }
+
+  li {
+    text-align: left;
+    color: #9bb0bd;
+    font-size: 14px;
+    margin: 4px 0
+  }
+</style>
+<main><input id=i placeholder="What will you finish in this session?" aria-label=Intention>
+  <div id=t>25:00</div>
+  <div id=bar>
+    <div></div>
+  </div>
+  <button id=s>Start</button><button id=r>Reset</button>
+  <ul id=l></ul>
+</main>
+<script>
+  const T = 1500, $ = id => document.getElementById(id); let left = T, iv = null, log = [];
+  try { log = JSON.parse(localStorage.getItem('focus') || '[]') } catch (e) { }
+  function draw() {
+    const m = String(left / 60 | 0).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    $('t').textContent = m; document.title = m + ' Focus'; $('bar').firstChild.style.width = (1 - left / T) * 100 + '%';
+    $('l').innerHTML = ''; log.slice(-5).reverse().forEach(x => { const li = document.createElement('li'); li.textContent = x.d + ': ' + x.n; $('l').append(li) })
+  }
+  function stop() { clearInterval(iv); iv = null; $('s').textContent = 'Start' }
+  $('s').onclick = () => {
+    if (iv) return stop(); $('s').textContent = 'Pause';
+    iv = setInterval(() => {
+      if (--left <= 0) {
+        left = 0; stop(); log.push({ d: new Date().toLocaleDateString(), n: $('i').value || 'Untitled session' });
+        try { localStorage.setItem('focus', JSON.stringify(log)) } catch (e) { } left = T
+      } draw()
+    }, 1000)
+  };
+  $('r').onclick = () => { stop(); left = T; draw() }; draw();
+</script>
